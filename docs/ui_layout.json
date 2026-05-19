@@ -1,0 +1,60 @@
+{
+  "project": "Toguz Korgool",
+  "frame": { "width": 1200, "height": 750 },
+  "style": "structured desktop game UI with Kyrgyz ornament accents",
+  "colors": {
+    "background": "#242B27",
+    "header": "#191F1D",
+    "board": "#7A8667",
+    "darkPit": "#5C3119",
+    "lightPit": "#F0E0BE",
+    "stone": "#22BC9A",
+    "stoneHighlight": "#E5FFF4",
+    "accentGold": "#DEB86A",
+    "activeOutline": "#2EDBAE",
+    "tuzRed": "#C42722",
+    "tuzBlue": "#2A698E"
+  },
+  "positions": {
+    "title": { "x": 600, "y": 28 },
+    "blackPlayerPanel": { "x": 40, "y": 24, "width": 230, "height": 90 },
+    "whitePlayerPanel": { "x": 730, "y": 24, "width": 230, "height": 90 },
+    "statusPanel": { "x": 330, "y": 68, "width": 540, "height": 48 },
+    "newGameButton": { "x": 980, "y": 28, "width": 160, "height": 42 },
+    "exitButton": { "x": 980, "y": 78, "width": 160, "height": 42 },
+    "board": { "x": 52, "y": 156, "width": 1096, "height": 466 },
+    "blackKazan": { "x": 86, "y": 348, "width": 270, "height": 78 },
+    "whiteKazan": { "x": 844, "y": 348, "width": 270, "height": 78 },
+    "lastMovePanel": { "x": 80, "y": 670, "width": 1040, "height": 54 }
+  },
+  "pit": {
+    "width": 102,
+    "height": 150,
+    "innerWell": { "xOffset": 13, "yOffset": 43, "width": 76, "height": 93 },
+    "states": ["normal", "active", "empty", "tuz-white", "tuz-black"]
+  },
+  "pits": {
+    "bottomWhite": [
+      { "number": 1, "x": 118, "y": 515 },
+      { "number": 2, "x": 238, "y": 515 },
+      { "number": 3, "x": 358, "y": 515 },
+      { "number": 4, "x": 478, "y": 515 },
+      { "number": 5, "x": 598, "y": 515 },
+      { "number": 6, "x": 718, "y": 515 },
+      { "number": 7, "x": 838, "y": 515 },
+      { "number": 8, "x": 958, "y": 515 },
+      { "number": 9, "x": 1078, "y": 515 }
+    ],
+    "topBlack": [
+      { "number": 9, "x": 118, "y": 263 },
+      { "number": 8, "x": 238, "y": 263 },
+      { "number": 7, "x": 358, "y": 263 },
+      { "number": 6, "x": 478, "y": 263 },
+      { "number": 5, "x": 598, "y": 263 },
+      { "number": 4, "x": 718, "y": 263 },
+      { "number": 3, "x": 838, "y": 263 },
+      { "number": 2, "x": 958, "y": 263 },
+      { "number": 1, "x": 1078, "y": 263 }
+    ]
+  }
+}

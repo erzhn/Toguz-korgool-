@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toguz Korgool UI Preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #1b1816;
+      font-family: "DejaVu Sans", "Segoe UI", Arial, sans-serif;
+    }
+    .frame {
+      position: relative;
+      width: 1200px;
+      height: 750px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 8% 16%, transparent 0 18px, rgba(239,239,232,.35) 19px 24px, transparent 25px),
+        radial-gradient(circle at 92% 80%, transparent 0 18px, rgba(196,24,29,.35) 19px 24px, transparent 25px),
+        repeating-linear-gradient(64deg, rgba(196,24,29,.22) 0 48px, rgba(239,239,232,.14) 48px 86px, rgba(44,124,165,.18) 86px 128px, transparent 128px 176px),
+        #0d0c0c;
+      color: white;
+    }
+    .horn {
+      position: absolute;
+      width: 86px;
+      height: 48px;
+      border: 7px solid currentColor;
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      opacity: .55;
+    }
+    .title {
+      position: absolute;
+      top: 17px;
+      width: 100%;
+      text-align: center;
+      font-size: 34px;
+      font-weight: 700;
+    }
+    .panel {
+      position: absolute;
+      border: 2px solid rgba(255,255,255,.55);
+      background: rgba(0,0,0,.65);
+    }
+    .status {
+      left: 292px;
+      top: 66px;
+      width: 616px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      color: #fac648;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .score {
+      top: 24px;
+      width: 220px;
+      height: 92px;
+      padding: 12px 18px;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .score strong { display: block; font-size: 21px; }
+    .black-score { left: 34px; }
+    .white-score {
+      left: 736px;
+      background: rgba(247,247,244,.9);
+      color: #111;
+    }
+    .button {
+      position: absolute;
+      left: 980px;
+      width: 160px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 2px solid white;
+      background: #971c1e;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .new-game { top: 28px; }
+    .exit { top: 80px; }
+    .board {
+      position: absolute;
+      left: 70px;
+      top: 132px;
+      width: 1060px;
+      height: 510px;
+      border: 3px solid white;
+      background: #050505;
+      box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    }
+    .board::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border: 2px solid white;
+      border-radius: 42% 58% 51% 49% / 6% 8% 7% 9%;
+      pointer-events: none;
+    }
+    .row-label {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      color: #e6e6e6;
+      font-size: 19px;
+    }
+    .top-label { top: 22px; }
+    .bottom-label { bottom: 18px; }
+    .pit {
+      position: absolute;
+      width: 58px;
+      height: 102px;
+      border: 4px solid white;
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 22px 9px;
+    }
+    .pit.white { background: #f7f7f4; }
+    .pit.black { background: #080808; }
+    .pit.active { box-shadow: 0 0 0 9px rgba(250,198,72,.55); }
+    .stone {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #e85216;
+      border: 1px solid #ffaa54;
+    }
+    .number {
+      position: absolute;
+      width: 38px;
+      text-align: center;
+      transform: translateX(-50%);
+      font-size: 22px;
+      color: white;
+    }
+    .kazan {
+      position: absolute;
+      top: 212px;
+      width: 240px;
+      height: 92px;
+      border: 4px solid white;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      line-height: 1.3;
+      text-align: center;
+    }
+    .kazan strong { display: block; color: #e85216; font-size: 34px; }
+    .kazan.black { left: 230px; background: #080808; }
+    .kazan.white { left: 590px; background: #f7f7f4; color: #111; }
+    .last {
+      left: 96px;
+      top: 660px;
+      width: 1008px;
+      height: 62px;
+      padding: 9px 18px;
+      color: #f2f2ec;
+    }
+    .last strong { display: block; color: #fac648; margin-bottom: 7px; }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <i class="horn" style="left:80px; top:45px; color:#efefe8"></i>
+    <i class="horn" style="left:1000px; top:685px; color:#c4181d; transform:rotate(180deg)"></i>
+    <i class="horn" style="left:30px; top:340px; color:#2c7ca5; transform:rotate(90deg)"></i>
+    <i class="horn" style="left:1090px; top:340px; color:#efefe8; transform:rotate(-90deg)"></i>
+
+    <div class="title">Тогуз Коргоол</div>
+    <section class="panel status">Ход белых</section>
+    <section class="panel score black-score"><strong>Черные</strong>Казан: 0<br>Туз: нет</section>
+    <section class="panel score white-score"><strong>Белые</strong>Казан: 0<br>Туз: нет</section>
+    <div class="button new-game">Новая игра</div>
+    <div class="button exit">Выход</div>
+
+    <section class="board">
+      <div class="row-label top-label">Черные</div>
+      <div class="row-label bottom-label">Белые</div>
+      <div class="kazan black">Казан<strong>0</strong></div>
+      <div class="kazan white">Казан<strong>0</strong></div>
+
+      <script>
+        const board = document.currentScript.parentElement;
+        const xs = [120,222,324,426,528,630,732,834,936];
+        function pit(cls, x, y, active = false) {
+          const p = document.createElement('div');
+          p.className = `pit ${cls}${active ? ' active' : ''}`;
+          p.style.left = `${x}px`;
+          p.style.top = `${y}px`;
+          for (let i = 0; i < 9; i++) {
+            const s = document.createElement('span');
+            s.className = 'stone';
+            p.appendChild(s);
+          }
+          board.appendChild(p);
+        }
+        function number(text, x, y) {
+          const n = document.createElement('div');
+          n.className = 'number';
+          n.textContent = text;
+          n.style.left = `${x}px`;
+          n.style.top = `${y}px`;
+          board.appendChild(n);
+        }
+        xs.forEach((x, i) => {
+          pit('black', x, 106);
+          pit('white', x, 394, true);
+          number(9 - i, x, 168);
+          number(i + 1, x, 318);
+        });
+      </script>
+    </section>
+
+    <section class="panel last">
+      <strong>Последний ход</strong>
+      Новая игра началась. Ход белых.
+    </section>
+  </main>
+</body>
+</html>
