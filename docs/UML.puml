@@ -3,113 +3,127 @@ skinparam linetype ortho
 skinparam classAttributeIconSize 0
 left to right direction
 
-class Application {
-  - window: sf::RenderWindow
-  - game: Game
-  - ui: GameUI
-  - running: bool
-  + initialize(): bool
-  + run(): void
-  + processEvents(): void
-  + update(): void
-  + render(): void
-  + handleMouseClick(x: int, y: int): void
+class Game {
+  - state: State
+  - history: vector<State>
+  - selectedPit: int
+  - preview: MovePreview
+  + newGame(): void
+  + handleMove(globalPitIndex: int): bool
+  + clearSelection(): void
+  + canUndo(): bool
+  + undo(): bool
+  + board(): Board
+  + player(playerId: int): Player
+  + isGameOver(): bool
+  + isDraw(): bool
+  + winnerId(): int
+  + log(): vector<MoveResult>
 }
 
-class Game {
-  - board: Board
-  - player1: Player
-  - player2: Player
-  - currentPlayerId: int
-  - gameOver: bool
-  - lastResult: MoveResult
-  + startNewGame(): void
-  + makeMove(pitIndex: int): MoveResult
-  + isValidMove(pitIndex: int): bool
-  + distributeStones(startIndex: int, playerId: int): int
-  + processCapture(lastPitIndex: int, playerId: int, result: MoveResult): void
-  + processTuz(lastPitIndex: int, playerId: int, result: MoveResult): void
-  + switchTurn(): void
-  + checkGameOver(): bool
-  + determineWinner(): int
+class "Game::State" as State {
+  + board: Board
+  + players: array<Player, 2>
+  + currentId: int
+  + gameOver: bool
+  + winner: int
+  + draw: bool
+  + log: vector<MoveResult>
 }
 
 class Board {
-  - pits: array<Pit, 18>
-  + initialize(): void
+  - pitList: array<Pit, 18>
   + reset(): void
-  + getPit(index: int): Pit
-  + getNextPitIndex(index: int): int
-  + isPlayersSide(playerId: int, pitIndex: int): bool
-  + isOpponentSide(playerId: int, pitIndex: int): bool
-  + isRowEmpty(playerId: int): bool
-  + collectRemainingStones(playerId: int): int
+  + canMove(playerId: int, globalIndex: int): bool
+  + hasValidMove(playerId: int): bool
+  + previewMove(playerId: int, globalPitIndex: int, players): MovePreview
+  + makeMove(playerId: int, globalPitIndex: int, players): MoveResult
+  + collectSide(playerId: int): int
+  - sow(startIndex: int): Sowing
+  - outcomeOf(playerId: int, sowing: Sowing, players): MoveType
+  - canDeclareTuz(playerId: int, globalIndex: int, players): bool
 }
 
 class Pit {
-  - index: int
   - ownerId: int
-  - stones: int
+  - stoneCount: int
   - tuz: bool
   - tuzOwnerId: int
   + addStone(): void
-  + removeAllStones(): int
-  + isEmpty(): bool
+  + removeAll(): int
+  + empty(): bool
   + isTuz(): bool
-  + setTuz(ownerId: int): void
-  + canBecomeTuz(playerId: int): bool
+  + makeTuz(ownerId: int): void
 }
 
 class Player {
-  - id: int
-  - name: string
-  - kazan: int
-  - tuzPitIndex: int
-  + addToKazan(count: int): void
+  - playerId: int
+  - playerName: string
+  - kazanCount: int
+  - tuzLocalPitIndex: int
+  + addToKazan(stones: int): void
   + hasTuz(): bool
-  + reset(): void
 }
 
 class MoveResult {
-  - valid: bool
-  - capturedStones: int
-  - createdTuz: bool
-  - tuzPitIndex: int
-  - gameFinished: bool
-  - winnerId: int
-  - draw: bool
-  - message: string
+  + accepted: bool
+  + type: MoveType
+  + lastBoardPitIndex: int
+  + capturedStones: int
+  + collectedStones: int
+  + tuzLocalIndex: int
+  + gameFinished: bool
+  + winnerId: int
+  + draw: bool
 }
 
-class GameUI {
-  - font: sf::Font
-  - newGameButton: Button
-  - exitButton: Button
-  - pitCenters: array<Vector2f, 18>
-  + loadResources(): bool
-  + draw(window: RenderWindow, game: Game): void
-  + drawBoard(window: RenderWindow, board: Board, game: Game): void
-  + getClickedPit(x: int, y: int): int
+class MovePreview {
+  + valid: bool
+  + endIndex: int
+  + lastStoneLandsOnBoard: bool
+  + willCapture: bool
+  + willCreateTuz: bool
+  + capturedStones: int
+  + stones: array<int, 18>
 }
 
-class Button {
-  - shape: sf::RectangleShape
-  - text: sf::Text
-  + set(...): void
-  + draw(window: RenderWindow): void
-  + contains(x: int, y: int): bool
+class UiState {
+  + screen: Screen
+  + rulesFrom: Screen
+  + gameStarted: bool
+  + confirmNewGame: bool
 }
 
-Application *-- Game
-Application *-- GameUI
-Game *-- Board
-Game *-- Player
-Game *-- MoveResult
+class Renderer {
+  - titleFont, numberFont, textFont, smallFont, strongFont: FontFile
+  - boardPicture, menuPicture, panelPicture: sf::Texture
+  - pitPictures, stonePictures, emblemPicture: sf::Texture
+  + load(programDirectory: path): string
+  + draw(window: RenderWindow, game: Game, ui: UiState, mouse: Vector2f): void
+  + hitTestPit(point: Vector2f): int
+  + hitTestAction(game: Game, ui: UiState, point: Vector2f): Action
+  - buttons(game: Game, ui: UiState): vector<ActionButton>
+}
+
+class UIButton {
+  - label: string
+  - bounds: sf::FloatRect
+  - kind: Kind
+  - enabled: bool
+  + draw(window: RenderWindow, style: TextStyle, hovered: bool): void
+  + contains(point: Vector2f): bool
+}
+
+Game *-- State
+Game *-- MovePreview
+State *-- Board
+State *-- Player
+State *-- MoveResult
 Board *-- Pit
-GameUI *-- Button
-GameUI ..> Game
-GameUI ..> Board
-GameUI ..> Player
-GameUI ..> MoveResult
+Board ..> MoveResult
+Board ..> MovePreview
+Renderer ..> UIButton
+Renderer ..> Game
+Renderer ..> UiState
 
 @enduml

@@ -1,18 +1,26 @@
 #pragma once
 
+#include "Draw.h"
+
 #include <SFML/Graphics.hpp>
+
 #include <string>
 
 class UIButton {
 public:
-    UIButton() = default;
-    UIButton(const sf::Font& font, const std::string& label, const sf::FloatRect& bounds);
+    enum class Kind {
+        Normal,
+        Main
+    };
 
-    void set(const sf::Font& font, const std::string& label, const sf::FloatRect& bounds);
-    void draw(sf::RenderWindow& window, bool hovered = false) const;
-    bool contains(sf::Vector2f point) const;
+    UIButton(std::string label, const sf::FloatRect& bounds, Kind kind = Kind::Normal, bool enabled = true);
+
+    void draw(sf::RenderWindow& window, const Draw::TextStyle& style, bool hovered) const;
+    bool contains(sf::Vector2f point) const; // Always false for a disabled button.
 
 private:
-    sf::FloatRect rect;
-    sf::Text text;
+    std::string label;
+    sf::FloatRect bounds;
+    Kind kind;
+    bool enabled;
 };

@@ -33,8 +33,16 @@ public:
     static int nextIndex(int globalIndex);
 
 private:
+    // Result of sowing, before capture and tuz rules are applied.
+    struct Sowing {
+        std::array<int, Const::PitCount> stones{};
+        std::array<int, 2> toKazan{};
+        int lastPitIndex = -1; // -1: the last stone went into a tuz, so it is not on the board.
+    };
+
+    Sowing sow(int startIndex) const;
+    MoveType outcomeOf(int playerId, const Sowing& sowing, const std::array<Player, 2>& players) const;
     bool canDeclareTuz(int playerId, int globalIndex, const std::array<Player, 2>& players) const;
-    void depositToKazan(std::array<Player, 2>& players, int playerId, int stones) const;
 
     std::array<Pit, Const::PitCount> pitList;
 };

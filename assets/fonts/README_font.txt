@@ -1,7 +1,5 @@
-Put DejaVuSans.ttf into this folder:
+Fonts of the interface:
+- Unbounded (SemiBold, Bold): titles and large numbers;
+- Golos Text (Regular, Medium, SemiBold): all other text.
 
-assets/fonts/DejaVuSans.ttf
-
-The application first searches for this file. If it is missing on Windows, the code tries common system fonts as a fallback, but for course defense and correct Cyrillic text rendering it is better to place DejaVuSans.ttf here.
-
-You can use the DejaVu Sans font from the DejaVu Fonts project, or any legally available TTF font renamed to DejaVuSans.ttf.
+Both are free and come from Google Fonts under the SIL Open Font License 1.1. Keep Unbounded-OFL.txt and GolosText-OFL.txt next to them when you distribute the game.

@@ -2,15 +2,13 @@
 
 #include "Constants.h"
 
-#include <string>
+#include <array>
 
 enum class MoveType {
     None,
     Quiet,
     Capture,
-    Tuz,
-    GameOver,
-    Draw
+    Tuz
 };
 
 struct MoveResult {
@@ -20,11 +18,11 @@ struct MoveResult {
     int pitIndex = -1;
     int lastBoardPitIndex = -1;
     int capturedStones = 0;
+    int collectedStones = 0; // Left on the board when the next player had no moves.
     int tuzLocalIndex = Const::NoTuz;
     bool gameFinished = false;
     int winnerId = Const::NoPlayer;
     bool draw = false;
-    std::string message;
 };
 
 struct MovePreview {
@@ -37,5 +35,5 @@ struct MovePreview {
     bool willCapture = false;
     bool willCreateTuz = false;
     int capturedStones = 0;
-    std::string message;
+    std::array<int, Const::PitCount> stones{}; // After sowing, before capture.
 };

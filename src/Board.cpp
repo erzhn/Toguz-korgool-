@@ -1,6 +1,5 @@
 #include "Board.h"
 
-#include <sstream>
 #include <stdexcept>
 
 Board::Board() {
@@ -62,86 +61,77 @@ bool Board::hasValidMove(int playerId) const {
     return false;
 }
 
+Board::Sowing Board::sow(int startIndex) const {
+    Sowing sowing;
+    for (int i = 0; i < Const::PitCount; ++i) {
+        sowing.stones[i] = pitList[i].stones();
+    }
+
+    int stonesInHand = sowing.stones[startIndex];
+    sowing.stones[startIndex] = 0;
+
+    int currentIndex = startIndex;
+    if (stonesInHand > 1) {
+        // The first stone stays in the selected pit. A single stone goes to the next pit.
+        sowing.stones[startIndex] = 1;
+        --stonesInHand;
+    }
+
+    for (; stonesInHand > 0; --stonesInHand) {
+        currentIndex = nextIndex(currentIndex);
+        const Pit& target = pitList[currentIndex];
+
+        if (target.isTuz()) {
+            ++sowing.toKazan[target.tuzOwner()];
+            sowing.lastPitIndex = -1;
+        } else {
+            ++sowing.stones[currentIndex];
+            sowing.lastPitIndex = currentIndex;
+        }
+    }
+
+    return sowing;
+}
+
+MoveType Board::outcomeOf(int playerId, const Sowing& sowing, const std::array<Player, 2>& players) const {
+    if (!isOpponentPit(playerId, sowing.lastPitIndex)) {
+        return MoveType::Quiet;
+    }
+
+    const int lastCount = sowing.stones[sowing.lastPitIndex];
+    if (lastCount == 3 && canDeclareTuz(playerId, sowing.lastPitIndex, players)) {
+        return MoveType::Tuz;
+    }
+    return lastCount % 2 == 0 ? MoveType::Capture : MoveType::Quiet;
+}
+
 MovePreview Board::previewMove(int playerId, int globalPitIndex, const std::array<Player, 2>& players) const {
     MovePreview preview;
     preview.startPlayerId = playerId;
     preview.startIndex = globalPitIndex;
 
     if (!canMove(playerId, globalPitIndex)) {
-        preview.message = "Предпросмотр недоступен: выберите свою непустую лунку.";
         return preview;
     }
 
-    // Preview is calculated on a copy. The real board changes only after the second click.
-    std::array<int, Const::PitCount> simulatedStones{};
-    for (int i = 0; i < Const::PitCount; ++i) {
-        simulatedStones[i] = pitList[i].stones();
-    }
-
-    const int stonesInHand = simulatedStones[globalPitIndex];
-    simulatedStones[globalPitIndex] = 0;
-
-    int stonesToDistribute = stonesInHand;
-    int currentIndex = globalPitIndex;
-    int lastBoardIndex = -1;
-
-    if (stonesInHand > 1) {
-        simulatedStones[globalPitIndex] = 1;
-        --stonesToDistribute;
-        lastBoardIndex = globalPitIndex;
-    }
-
-    while (stonesToDistribute > 0) {
-        currentIndex = nextIndex(currentIndex);
-
-        if (!pitList[currentIndex].isTuz()) {
-            ++simulatedStones[currentIndex];
-            lastBoardIndex = currentIndex;
-        }
-
-        --stonesToDistribute;
-    }
-
+    const Sowing sowing = sow(globalPitIndex);
     preview.valid = true;
-    preview.lastStoneLandsOnBoard = lastBoardIndex != -1;
-    preview.endIndex = lastBoardIndex;
-    preview.endPlayerId = lastBoardIndex == -1 ? Const::NoPlayer : pitList[lastBoardIndex].owner();
+    preview.stones = sowing.stones;
+    preview.endIndex = sowing.lastPitIndex;
+    preview.lastStoneLandsOnBoard = sowing.lastPitIndex != -1;
 
-    std::ostringstream message;
-    if (lastBoardIndex == -1) {
-        message << "Предпросмотр: последний камень попадет в туз и уйдет в казан. Захвата нет.";
-        preview.message = message.str();
+    if (!preview.lastStoneLandsOnBoard) {
         return preview;
     }
 
-    const bool opponentPit = isOpponentPit(playerId, lastBoardIndex);
-    const int finalCount = simulatedStones[lastBoardIndex];
-    const std::string sideName = preview.endPlayerId == Const::PlayerWhite ? "белых" : "черных";
-
-    preview.willCreateTuz = opponentPit
-        && finalCount == 3
-        && canDeclareTuz(playerId, lastBoardIndex, players);
-    preview.willCapture = !preview.willCreateTuz
-        && opponentPit
-        && finalCount > 0
-        && finalCount % 2 == 0;
-
-    if (preview.willCreateTuz || preview.willCapture) {
-        preview.capturedStones = finalCount;
+    const MoveType outcome = outcomeOf(playerId, sowing, players);
+    preview.endPlayerId = pitList[sowing.lastPitIndex].owner();
+    preview.willCreateTuz = outcome == MoveType::Tuz;
+    preview.willCapture = outcome == MoveType::Capture;
+    if (outcome != MoveType::Quiet) {
+        preview.capturedStones = sowing.stones[sowing.lastPitIndex];
     }
 
-    message << "Предпросмотр: последний камень попадет в лунку "
-            << pitNumberOf(lastBoardIndex) << " " << sideName << ". ";
-
-    if (preview.willCreateTuz) {
-        message << "Возможен туз.";
-    } else if (preview.willCapture) {
-        message << "Возможен захват: +" << preview.capturedStones << " в казан.";
-    } else {
-        message << "Захвата нет.";
-    }
-
-    preview.message = message.str();
     return preview;
 }
 
@@ -154,62 +144,30 @@ MoveResult Board::makeMove(int playerId, int globalPitIndex, std::array<Player, 
         return result;
     }
 
+    const Sowing sowing = sow(globalPitIndex);
     result.accepted = true;
-    result.type = MoveType::Quiet;
+    result.type = outcomeOf(playerId, sowing, players);
+    result.lastBoardPitIndex = sowing.lastPitIndex;
 
-    Pit& selected = pitList[globalPitIndex];
-    const int stonesInHand = selected.removeAll();
-    int stonesToDistribute = stonesInHand;
-    int currentIndex = globalPitIndex;
-    int lastBoardIndex = -1;
-
-    if (stonesInHand > 1) {
-        selected.addStone();
-        --stonesToDistribute;
-        lastBoardIndex = globalPitIndex;
+    for (int i = 0; i < Const::PitCount; ++i) {
+        pitList[i].setStones(sowing.stones[i]);
+    }
+    for (int id = 0; id < 2; ++id) {
+        players[id].addToKazan(sowing.toKazan[id]);
     }
 
-    while (stonesToDistribute > 0) {
-        currentIndex = nextIndex(currentIndex);
-        Pit& target = pitList[currentIndex];
-
-        if (target.isTuz()) {
-            depositToKazan(players, target.tuzOwner(), 1);
-        } else {
-            target.addStone();
-            lastBoardIndex = currentIndex;
-        }
-
-        --stonesToDistribute;
-    }
-
-    result.lastBoardPitIndex = lastBoardIndex;
-    if (lastBoardIndex == -1 || !isOpponentPit(playerId, lastBoardIndex)) {
+    if (result.type == MoveType::Quiet) {
         return result;
     }
 
-    Pit& lastPit = pitList[lastBoardIndex];
-    const int lastCount = lastPit.stones();
+    Pit& lastPit = pitList[sowing.lastPitIndex];
+    result.capturedStones = lastPit.removeAll();
+    players[playerId].addToKazan(result.capturedStones);
 
-    if (lastCount == 3 && canDeclareTuz(playerId, lastBoardIndex, players)) {
-        const int localIndex = localIndexOf(lastBoardIndex);
-        const int captured = lastPit.removeAll();
+    if (result.type == MoveType::Tuz) {
+        result.tuzLocalIndex = localIndexOf(sowing.lastPitIndex);
         lastPit.makeTuz(playerId);
-        players[playerId].setTuzPitIndex(localIndex);
-        depositToKazan(players, playerId, captured);
-
-        result.type = MoveType::Tuz;
-        result.capturedStones = captured;
-        result.tuzLocalIndex = localIndex;
-        return result;
-    }
-
-    if (lastCount > 0 && lastCount % 2 == 0) {
-        const int captured = lastPit.removeAll();
-        depositToKazan(players, playerId, captured);
-
-        result.type = MoveType::Capture;
-        result.capturedStones = captured;
+        players[playerId].setTuzPitIndex(result.tuzLocalIndex);
     }
 
     return result;
@@ -260,10 +218,4 @@ bool Board::canDeclareTuz(int playerId, int globalIndex, const std::array<Player
         return false;
     }
     return !pitList[globalIndex].isTuz();
-}
-
-void Board::depositToKazan(std::array<Player, 2>& players, int playerId, int stones) const {
-    if (playerId == Const::PlayerWhite || playerId == Const::PlayerBlack) {
-        players[playerId].addToKazan(stones);
-    }
 }

@@ -1,38 +1,26 @@
 #include "UIButton.h"
 
-namespace {
-sf::String toSfString(const std::string& value) {
-    return sf::String::fromUtf8(value.begin(), value.end());
-}
-}
+#include <utility>
 
-UIButton::UIButton(const sf::Font& font, const std::string& label, const sf::FloatRect& bounds) {
-    set(font, label, bounds);
+UIButton::UIButton(std::string label, const sf::FloatRect& bounds, Kind kind, bool enabled)
+    : label(std::move(label)), bounds(bounds), kind(kind), enabled(enabled) {
 }
 
-void UIButton::set(const sf::Font& font, const std::string& label, const sf::FloatRect& bounds) {
-    rect = bounds;
-    text.setFont(font);
-    text.setString(toSfString(label));
-    text.setCharacterSize(18);
-    text.setStyle(sf::Text::Bold);
-    text.setFillColor(sf::Color(238, 210, 144));
+void UIButton::draw(sf::RenderWindow& window, const Draw::TextStyle& style, bool hovered) const {
+    const Const::Color fill = kind == Kind::Main
+        ? (hovered ? Const::MainButtonHover : Const::MainButtonFill)
+        : (hovered ? Const::ButtonHover : Const::ButtonFill);
+    Draw::roundedRect(window, bounds, 6.0f, Draw::toSf(fill));
 
-    const sf::FloatRect textBounds = text.getLocalBounds();
-    text.setOrigin(textBounds.left + textBounds.width / 2.0f, textBounds.top + textBounds.height / 2.0f);
-    text.setPosition(rect.left + rect.width / 2.0f, rect.top + rect.height / 2.0f);
-}
-
-void UIButton::draw(sf::RenderWindow& window, bool hovered) const {
-    sf::RectangleShape shape({rect.width, rect.height});
-    shape.setPosition(rect.left, rect.top);
-    shape.setFillColor(hovered ? sf::Color(47, 93, 77) : sf::Color(34, 70, 60));
-    shape.setOutlineColor(sf::Color(199, 153, 72));
-    shape.setOutlineThickness(2.0f);
-    window.draw(shape);
-    window.draw(text);
+    sf::Color textColor = Draw::toSf(Const::TextLight);
+    if (!enabled) {
+        textColor.a = 110;
+    }
+    Draw::text(window, style, label,
+        {bounds.left + bounds.width / 2.0f, bounds.top + (bounds.height - style.lineHeight) / 2.0f},
+        textColor, Draw::Align::Center);
 }
 
 bool UIButton::contains(sf::Vector2f point) const {
-    return rect.contains(point);
+    return enabled && bounds.contains(point);
 }

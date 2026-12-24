@@ -1,94 +1,60 @@
 #include "Game.h"
 
-#include <sstream>
-
-Game::Game()
-    : players{Player(Const::PlayerWhite, "Белые"), Player(Const::PlayerBlack, "Черные")} {
+Game::Game() {
     newGame();
 }
 
-void Game::newGame() {
-    gameBoard.reset();
-    for (Player& current : players) {
-        current.resetKazan();
-        current.clearTuz();
-    }
+Game::Game(const Board& board, const std::array<Player, 2>& players, int currentPlayerId) {
+    state.board = board;
+    state.players = players;
+    state.currentId = currentPlayerId;
+}
 
-    currentId = Const::PlayerWhite;
-    gameOver = false;
-    winner = Const::NoPlayer;
-    draw = false;
-    last = MoveResult{};
+void Game::newGame() {
+    state = State{};
+    state.players = {Player(Const::PlayerWhite, "Ак"), Player(Const::PlayerBlack, "Кара")};
+    history.clear();
     clearSelection();
-    moveLog.clear();
-    pushLog("Новая игра. Первый ход: Белые.");
 }
 
 bool Game::handleMove(int globalPitIndex) {
-    if (gameOver || !gameBoard.canMove(currentId, globalPitIndex)) {
+    if (state.gameOver || !state.board.canMove(state.currentId, globalPitIndex)) {
         return false;
     }
 
     if (!hasSelected || selectedPit != globalPitIndex) {
         // First click only selects a pit and shows preview. It does not change the board.
-        preview = gameBoard.previewMove(currentId, globalPitIndex, players);
+        preview = state.board.previewMove(state.currentId, globalPitIndex, state.players);
         if (!preview.valid) {
             return false;
         }
 
         hasSelected = true;
         selectedPit = globalPitIndex;
-        pushLog(preview.message);
         return true;
     }
 
     // Second click on the same selected pit performs the real move.
-    const int mover = currentId;
-    MoveResult result = gameBoard.makeMove(mover, globalPitIndex, players);
+    const int mover = state.currentId;
+    history.push_back(state);
+    MoveResult result = state.board.makeMove(mover, globalPitIndex, state.players);
     if (!result.accepted) {
+        history.pop_back();
         return false;
     }
 
     clearSelection();
 
-    std::ostringstream message;
-    message << playerName(mover) << ": ход из лунки " << Board::pitNumberOf(globalPitIndex) << ". ";
-
-    if (result.type == MoveType::Capture) {
-        message << "Захват: +" << result.capturedStones << " в казан. ";
-    } else if (result.type == MoveType::Tuz) {
-        message << "Объявлен туз в лунке " << result.tuzLocalIndex + 1
-                << ", +" << result.capturedStones << " в казан. ";
-    } else {
-        message << "Раздача без захвата. ";
-    }
-
-    finishIfNeeded(result);
-
-    if (!gameOver) {
+    finishIfNeeded();
+    if (!state.gameOver) {
         switchTurn();
         finishByNoMoves(result);
     }
 
-    if (gameOver) {
-        result.gameFinished = true;
-        result.winnerId = winner;
-        result.draw = draw;
-
-        if (draw) {
-            result.type = MoveType::Draw;
-            message << "Игра окончена: ничья.";
-        } else {
-            result.type = MoveType::GameOver;
-            message << "Игра окончена. Победитель: " << playerName(winner) << ".";
-        }
-    } else {
-        message << "Следующий ход: " << playerName(currentId) << ".";
-    }
-
-    result.message = message.str();
-    last = result;
-    pushLog(last.message);
+    result.gameFinished = state.gameOver;
+    result.winnerId = state.winner;
+    result.draw = state.draw;
+    pushLog(result);
     return true;
 }
 
@@ -98,36 +64,46 @@ void Game::clearSelection() {
     preview = MovePreview{};
 }
 
+bool Game::canUndo() const {
+    return !history.empty();
+}
+
+bool Game::undo() {
+    if (history.empty()) {
+        return false;
+    }
+    state = history.back();
+    history.pop_back();
+    clearSelection();
+    return true;
+}
+
 const Board& Game::board() const {
-    return gameBoard;
+    return state.board;
 }
 
 const Player& Game::player(int playerId) const {
-    return players[playerId];
+    return state.players[playerId];
 }
 
 const Player& Game::currentPlayer() const {
-    return players[currentId];
+    return state.players[state.currentId];
 }
 
 int Game::currentPlayerId() const {
-    return currentId;
+    return state.currentId;
 }
 
 int Game::winnerId() const {
-    return winner;
+    return state.winner;
 }
 
 bool Game::isGameOver() const {
-    return gameOver;
+    return state.gameOver;
 }
 
 bool Game::isDraw() const {
-    return draw;
-}
-
-const MoveResult& Game::lastMove() const {
-    return last;
+    return state.draw;
 }
 
 bool Game::hasSelectedPit() const {
@@ -142,64 +118,54 @@ const MovePreview& Game::currentPreview() const {
     return preview;
 }
 
-const std::vector<std::string>& Game::log() const {
-    return moveLog;
+const std::vector<MoveResult>& Game::log() const {
+    return state.log;
 }
 
 void Game::switchTurn() {
-    currentId = Board::opponentOf(currentId);
+    state.currentId = Board::opponentOf(state.currentId);
 }
 
-void Game::finishIfNeeded(MoveResult& result) {
-    if (players[Const::PlayerWhite].kazan() == Const::DrawScore
-        && players[Const::PlayerBlack].kazan() == Const::DrawScore) {
-        gameOver = true;
-        draw = true;
-        winner = Const::NoPlayer;
-    } else if (players[Const::PlayerWhite].kazan() >= Const::WinScore) {
-        gameOver = true;
-        winner = Const::PlayerWhite;
-    } else if (players[Const::PlayerBlack].kazan() >= Const::WinScore) {
-        gameOver = true;
-        winner = Const::PlayerBlack;
+void Game::finishIfNeeded() {
+    if (state.players[Const::PlayerWhite].kazan() == Const::DrawScore
+        && state.players[Const::PlayerBlack].kazan() == Const::DrawScore) {
+        state.gameOver = true;
+        state.draw = true;
+        state.winner = Const::NoPlayer;
+    } else if (state.players[Const::PlayerWhite].kazan() >= Const::WinScore) {
+        state.gameOver = true;
+        state.winner = Const::PlayerWhite;
+    } else if (state.players[Const::PlayerBlack].kazan() >= Const::WinScore) {
+        state.gameOver = true;
+        state.winner = Const::PlayerBlack;
     }
-
-    result.gameFinished = gameOver;
 }
 
 void Game::finishByNoMoves(MoveResult& result) {
-    if (gameBoard.hasValidMove(currentId)) {
+    if (state.board.hasValidMove(state.currentId)) {
         return;
     }
 
-    const int collectingPlayer = Board::opponentOf(currentId);
-    const int collected = gameBoard.collectSide(collectingPlayer);
-    players[collectingPlayer].addToKazan(collected);
-    result.capturedStones += collected;
+    const int collectingPlayer = Board::opponentOf(state.currentId);
+    const int collected = state.board.collectSide(collectingPlayer);
+    state.players[collectingPlayer].addToKazan(collected);
+    result.collectedStones = collected;
 
-    if (players[Const::PlayerWhite].kazan() == players[Const::PlayerBlack].kazan()) {
-        draw = true;
-        winner = Const::NoPlayer;
+    if (state.players[Const::PlayerWhite].kazan() == state.players[Const::PlayerBlack].kazan()) {
+        state.draw = true;
+        state.winner = Const::NoPlayer;
     } else {
-        winner = players[Const::PlayerWhite].kazan() > players[Const::PlayerBlack].kazan()
+        state.winner = state.players[Const::PlayerWhite].kazan() > state.players[Const::PlayerBlack].kazan()
             ? Const::PlayerWhite
             : Const::PlayerBlack;
     }
 
-    gameOver = true;
-    result.gameFinished = true;
+    state.gameOver = true;
 }
 
-void Game::pushLog(const std::string& message) {
-    moveLog.push_back(message);
-    if (moveLog.size() > 6) {
-        moveLog.erase(moveLog.begin());
+void Game::pushLog(const MoveResult& result) {
+    state.log.push_back(result);
+    if (state.log.size() > 6) {
+        state.log.erase(state.log.begin());
     }
-}
-
-std::string Game::playerName(int playerId) const {
-    if (playerId == Const::PlayerWhite || playerId == Const::PlayerBlack) {
-        return players[playerId].name();
-    }
-    return "Нет игрока";
 }

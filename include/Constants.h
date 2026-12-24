@@ -3,8 +3,8 @@
 #include <cstdint>
 
 namespace Const {
-constexpr int PlayerWhite = 0;
-constexpr int PlayerBlack = 1;
+constexpr int PlayerWhite = 0; // "Ак", the bottom row.
+constexpr int PlayerBlack = 1; // "Кара", the top row.
 constexpr int NoPlayer = -1;
 
 constexpr int PitCount = 18;
@@ -21,37 +21,30 @@ constexpr unsigned WindowWidth = 1200;
 constexpr unsigned WindowHeight = 780;
 constexpr unsigned FrameRateLimit = 60;
 
-constexpr float BoardX = 72.0f;
-constexpr float BoardY = 160.0f;
-constexpr float BoardW = 1056.0f;
-constexpr float BoardH = 462.0f;
+// Sizes of the pictures in assets/ui, in window units. The files are larger for sharp scaling.
+constexpr float PitW = 100.0f;
+constexpr float PitH = 164.0f;
+constexpr float StoneCell = 22.0f; // A stone of 20 units with a margin of 1.
+constexpr float StoneSize = 20.0f;
 
-constexpr float PitRadius = 38.0f;
-constexpr float PitStartX = 168.0f;
-constexpr float PitGapX = 108.0f;
-constexpr float BlackPitY = 254.0f;
-constexpr float WhitePitY = 532.0f;
+constexpr float PitStartX = 105.0f;
+constexpr float PitGapX = 111.0f;
+constexpr float BlackPitY = 92.0f;
+constexpr float WhitePitY = 444.0f;
 
-constexpr float BlackKazanX = 236.0f;
-constexpr float WhiteKazanX = 704.0f;
-constexpr float KazanY = 358.0f;
-constexpr float KazanW = 260.0f;
-constexpr float KazanH = 112.0f;
+constexpr float KazanY = 275.0f;
+constexpr float KazanStonesY = 299.0f;
+constexpr float KazanStonesW = 254.0f;
+constexpr float KazanStonesH = 104.0f;
+constexpr float BlackKazanTextX = 146.0f;
+constexpr float BlackKazanStonesX = 264.0f;
+constexpr float WhiteKazanTextX = 944.0f;
+constexpr float WhiteKazanStonesX = 682.0f;
+constexpr float KazanTextW = 110.0f;
 
-constexpr float OrnamentTopY = 104.0f;
-constexpr float OrnamentBottomY = 642.0f;
-constexpr float OrnamentH = 44.0f;
-
-constexpr float LogX = 76.0f;
-constexpr float LogY = 700.0f;
-constexpr float LogW = 1048.0f;
-constexpr float LogH = 66.0f;
-
-constexpr float ButtonW = 158.0f;
-constexpr float ButtonH = 42.0f;
-constexpr float ButtonX = 1000.0f;
-constexpr float NewGameButtonY = 24.0f;
-constexpr float ExitButtonY = 76.0f;
+constexpr float HintX = 92.0f;
+constexpr float LogX = 664.0f;
+constexpr float FooterY = 644.0f;
 
 struct Color {
     std::uint8_t r;
@@ -60,34 +53,15 @@ struct Color {
     std::uint8_t a = 255;
 };
 
-constexpr Color Background{18, 32, 29};
-constexpr Color DiamondGrid{31, 54, 49, 78};
-constexpr Color OrnamentRed{46, 72, 63};
-constexpr Color OrnamentGold{205, 164, 83};
-constexpr Color OrnamentCream{241, 220, 170};
-constexpr Color BoardBorder{100, 75, 42};
-constexpr Color BoardFill{155, 122, 72};
-constexpr Color KazanBody{58, 32, 18};
-constexpr Color KazanLid{46, 72, 63};
-constexpr Color KazanBadge{238, 210, 144};
-constexpr Color WhitePitFill{238, 222, 184};
-constexpr Color WhitePitRim{151, 108, 53};
-constexpr Color BlackPitFill{92, 47, 24};
-constexpr Color BlackPitRim{45, 28, 16};
-constexpr Color TuzGold{255, 215, 0};
-constexpr Color HoverGold{224, 184, 102};
-constexpr Color PreviewEnd{76, 220, 196};
-constexpr Color ActiveTeal{30, 190, 165};
-constexpr Color TuzTerracotta{144, 83, 56};
-constexpr Color TuzDarkTeal{25, 98, 91};
-constexpr Color StoneTeal{30, 190, 165};
-constexpr Color StoneHighlight{210, 255, 244};
-constexpr Color TextLight{245, 230, 200};
-constexpr Color TextDark{30, 18, 8};
-constexpr Color Overlay{0x00, 0x00, 0x00, 170};
-
-constexpr Color Turquoise{30, 190, 165};
-constexpr Color Cobalt{46, 72, 63};
-constexpr Color Gold{205, 164, 83};
-constexpr Color Pearl{245, 230, 200};
+// The "Саймалуу-Таш" palette from the design file.
+constexpr Color Field{0x36, 0x40, 0x4B};
+constexpr Color ButtonFill{0x23, 0x2A, 0x32};
+constexpr Color ButtonHover{0x15, 0x1A, 0x1F};
+constexpr Color MainButtonFill{0xB4, 0x43, 0x20};
+constexpr Color MainButtonHover{0x9A, 0x38, 0x1A};
+constexpr Color WhiteSide{0xCF, 0x8A, 0x48};
+constexpr Color BlackSide{0x23, 0x2A, 0x32};
+constexpr Color TextLight{0xF4, 0xEE, 0xE3};
+constexpr Color TextDark{0x1B, 0x12, 0x13};
+constexpr Color Overlay{0x1B, 0x12, 0x13, 153};
 }
